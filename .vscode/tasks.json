@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "UHPO: spustiť aplikáciu",
+      "type": "shell",
+      "command": "Write-Host 'Telefon vo VS Code: Ctrl + klik na http://localhost:8081/telefon.html'; npx expo start",
+      "options": {
+        "cwd": "${workspaceFolder}/app",
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] }
+      },
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}

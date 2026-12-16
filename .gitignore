@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+
+# Tajné údaje nikdy do gitu
+.env
+.env.*
+!.env.example
+
+# Systémové súbory
+.DS_Store
+Thumbs.db

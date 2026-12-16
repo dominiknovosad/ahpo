@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>UHPO demo aplikácie</title>
+<meta name="claude:search" content="Klikateľné demo mobilnej aplikácie UHPO na zvolávanie záchranárov pri udalosti s hromadným postihnutím osôb. Dva prepojené telefóny ukazujú záchranára a riadenie: výzva, prijatie, posádky, vozidlá, kontakty. Sprievodca má osem krokov. Žlté pozadie, tmavé obrazovky.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--y:#f1dd38;--k:#171b1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--k);font:16px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:start;touch-action:manipulation}
+:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:none}
+.stage{max-width:1280px;margin:auto;padding:24px 20px;display:grid;gap:28px;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:center;min-height:100vh}
+.tour h1{font-size:44px;line-height:1.02;font-weight:700;letter-spacing:-.01em}
+.tour>p{margin-top:12px;max-width:44ch}
+.step{background:var(--k);color:#fff;border-radius:14px;padding:18px;margin-top:22px}
+.step small{font-size:14px;color:var(--y)}
+.step h2{font-size:22px;line-height:1.15;margin:4px 0 8px}
+.step p{min-height:7.3em}
+.dots{display:flex;gap:5px;margin:14px 0}
+.dots button{flex:1;height:24px;position:relative}
+.dots button::after{content:"";position:absolute;inset:9px 0;border-radius:3px;background:#4d5659}
+.dots .on::after{background:var(--y)}
+.ctl{display:flex;gap:8px}
+.ctl button{min-height:44px;padding:0 14px;border-radius:9px;background:#343c3f;font-weight:600;text-align:center}
+.ctl .go{background:var(--y);color:var(--k);flex:1}
+.ctl button:disabled{opacity:.4;cursor:default}
+.free{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.free button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.note{font-size:14px}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:26px;justify-content:center}
+.who{display:flex;gap:4px;height:44px;margin-bottom:10px;align-items:center;font-weight:600}
+.who button{flex:1 1 auto;min-height:44px;padding:0 6px;border-radius:9px;text-align:center;font-size:15px;line-height:1.1}
+.who [aria-pressed=true],.sw [aria-pressed=true]{background:var(--k);color:#fff}
+.sw{display:none}
+.phone{height:min(760px,calc(100vh - 104px));min-height:560px;border-radius:44px;background:#050606;padding:10px;box-shadow:0 18px 30px -12px #5b5100a0}
+.scr{--bg:#343c3f;--bar:#435053;--card:#3f494c;--ln:#5c686b;--tx:#fff;--mu:#c3cbcd;--red:#ff8f88;--rb:#d9291f;--gr:#30d158;--gb:#177a34;--or:#ff9f0a;
+ height:100%;border-radius:35px;overflow:hidden;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;position:relative}
+.scr.light{--bg:#fff;--bar:#eceff0;--card:#eef1f2;--ln:#ccd3d5;--tx:#171b1c;--mu:#505a5d;--red:#c01f16;--gr:#1f9d45}
+.scr.contrast{--bg:#000;--bar:#000;--card:#1b1b1b;--ln:#8a8a8a;--mu:#eee;--red:#ff9a93}
+.top{background:var(--bar);padding:8px 16px 0}
+.sb{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:0 10px}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:48px}
+.hd b{font-size:18px}
+.logo{display:flex;gap:6px;align-items:center;color:var(--red);font-weight:700}
+.hd>span:last-child{text-align:end;color:var(--red);font-size:13px;font-weight:600;line-height:1.1}
+.tabs{display:flex;gap:18px}
+.tabs button{min-height:44px;border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{color:var(--red);border-color:var(--red);font-weight:600}
+.seg{display:flex;background:var(--card);border-radius:9px;padding:3px;margin:2px 0 12px}
+.seg button{flex:1;min-height:40px;border-radius:7px;text-align:center}
+.seg [aria-pressed=true]{background:var(--bg);font-weight:600}
+.body{flex:1;overflow-y:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+.nav{display:flex;background:var(--bar);padding:4px 4px 12px}
+.nav button{flex:1;min-height:52px;font-size:13px;display:grid;justify-items:center;align-content:center;gap:3px;position:relative}
+.nav [aria-pressed=true]{color:var(--red);font-weight:600}
+.nav i{position:absolute;top:2px;left:calc(50% + 8px);background:var(--rb);color:#fff;border-radius:9px;min-width:18px;font:600 12px/18px Barlow,sans-serif;text-align:center}
+.body h2{font-size:20px;line-height:1.2}
+.body h3{font-size:16px;margin:20px 0 6px}
+.mu{color:var(--mu);font-size:15px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.alert{background:var(--rb);color:#fff;display:block;width:100%}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.row>span:nth-child(2){flex:1;line-height:1.25}
+.row small{display:block;color:var(--mu);font-size:13px}
+.st{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#6d777a;color:#fff;flex:none}
+.st.yes,.st.on{background:var(--gr);color:#06210e}.st.no{background:#ff453a;color:#2b0502}.st.none,.st.retry{background:var(--or);color:#2d1b00}.st.wait{background:#0a6fd6}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;background:var(--card);font-weight:600;text-align:center;text-decoration:none;color:inherit;margin-top:8px;padding:6px 12px}
+.card .btn{background:var(--bg)}
+.btn.g,.card .btn.g{background:var(--gb);color:#fff}.btn.r,.card .btn.r{background:var(--rb);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.nums div{background:var(--card);border-radius:12px;padding:10px;font-size:14px;line-height:1.2}
+.nums b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--ln);margin:10px 0 6px}
+.bar i{display:block}
+.duty{width:100%;height:64px;border-radius:32px;background:#8f1d16;color:#fff;position:relative;font-weight:700;font-size:17px;text-align:center;touch-action:pan-y;margin-bottom:12px;padding:0 20px 0 72px}
+.duty::before{content:"";position:absolute;width:52px;height:52px;border-radius:50%;background:#fff;top:6px;left:6px;transition:left .2s}
+.duty[aria-checked=true]{background:var(--gb);padding:0 72px 0 20px}
+.duty[aria-checked=true]::before{left:calc(100% - 58px)}
+.wave{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:34px;padding:10px 18px;margin:12px 0}
+.wave button{width:44px;height:44px;display:grid;place-items:center}
+.wave div{flex:1;display:flex;align-items:center;gap:2px;height:36px}
+.wave div i{flex:1;background:var(--mu);opacity:.45;border-radius:2px}
+.wave div .p{background:var(--red);opacity:1}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 0}
+.f{width:100%;min-height:46px;margin-top:4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px;font-weight:400}
+textarea.f{resize:none}
+input[type=range]{width:100%;height:44px;accent-color:#ff453a}
+.lv{display:block;width:100%;border:2px solid var(--ln);border-radius:12px;padding:9px 12px;margin-top:6px}
+.lv[aria-pressed=true]{border-color:var(--red);background:var(--card)}
+.lv small{display:block;color:var(--mu);font-size:14px;line-height:1.25}
+.over{position:absolute;inset:0;background:#7d120b;color:#fff;display:flex;flex-direction:column;padding:34px 22px 24px;text-align:center;align-items:center;gap:12px;overflow:auto}
+.over h2{font-size:28px;line-height:1.1}
+.over p{font-size:17px}
+.ring{width:84px;height:84px;border-radius:50%;background:#fff;color:#b3180e;display:grid;place-items:center;margin:8px;animation:pl 1.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 #ffffff90}100%{box-shadow:0 0 0 26px #ffffff00}}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:auto}
+.keys button{min-height:88px;border-radius:18px;text-align:center;font-weight:600;background:#fff;color:#8a130b}
+.keys b{display:block;font-size:34px;line-height:1.1}
+.keys .y{background:#30d158;color:#04210d}
+.ban{position:absolute;top:34px;left:10px;right:10px;background:#fff;color:#171b1c;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px #0008}
+.shade{position:absolute;inset:0;background:#000a;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;gap:8px}
+.shade>*{background:#fff;color:#0060d0;border-radius:14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:18px;padding:10px;text-align:center}
+.shade .i{color:#171b1c;font-size:16px;font-weight:500}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#fff;color:#171b1c;border-radius:12px;padding:12px 14px;font-weight:500;box-shadow:0 6px 20px #0007}
+.route{width:100%;height:auto;background:var(--card);border-radius:14px}
+.warn{border:2px solid var(--or)}
+@media(max-width:1120px){.stage{grid-template-columns:minmax(0,1fr);min-height:0;gap:18px}.tour h1{font-size:34px}.step{margin-top:14px}.step p{min-height:0;max-width:75ch}.phones{gap:14px}.phone{height:740px}}
+@media(max-width:680px){.stage{padding:16px}.tour h1{font-size:32px}.phones{grid-template-columns:minmax(0,430px)}.sw{display:flex;background:#ffffff70;border-radius:11px;padding:3px;margin-bottom:10px}.sw button{flex:1;min-height:44px;border-radius:9px;text-align:center;font-weight:600}.phones[data-v=L] .R,.phones[data-v=R] .L{display:none}.L .who{display:none}.phone{padding:6px;border-radius:34px}.scr{border-radius:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+<section class="tour">
+  <h1>UHPO: výzva, ktorú nikto neprepočuje</h1>
+  <p>Vyskúšajte, ako aplikácia zvolá záchranárov k udalosti s hromadným postihnutím osôb. Oba telefóny sú prepojené.</p>
+  <div class="step" id="step" aria-live="polite"></div>
+  <div class="free"><button data-a="reset">Začať odznova</button><button data-a="snd" id="snd" aria-pressed="false">Zapnúť zvuk</button></div>
+  <p class="note">Ukážka s vymyslenými údajmi. Nič sa neodosiela a nikomu sa nevolá. V tiesni volajte 155 alebo 112.</p>
+</section>
+<section>
+  <div class="sw" id="sw"></div>
+  <div class="phones" id="phones" data-v="L">
+    <div class="L"><div class="who">Telefón záchranára</div><div class="phone"><div class="scr" id="L"></div></div></div>
+    <div class="R"><div class="who" id="roles"></div><div class="phone"><div class="scr" id="R"></div></div></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-9 14-9 14 0M16 3a4 4 0 010 8M18 14c3 1 4 4 4 7',gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3',phone:'M5 3h4l2 6-3 2c1 3 3 5 6 6l2-3 5 2v4c-9 3-19-8-16-17z',yes:'M5 13l5 5 9-11',no:'M6 6l12 12M18 6L6 18',none:'M8 9c0-6 9-5 8 0-.5 3-4 3-4 6M12 19v.5',wait:'M12 6v6l4 3M12 2.5a9.5 9.5 0 100 19 9.5 9.5 0 000-19z',retry:'M19 8a8 8 0 10 1 6M20 3v6h-6',off:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 13l6 5M15 13l-6 5',on:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l3 3 5-5',chev:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',key:'M8 11a4 4 0 100 8 4 4 0 000-8zM11 12l9-9M16 7l3 3',nav:'M3 11l18-8-8 18-2-8z',bell:'M5 17h14l-2-3V9A5 5 0 007 9v5zM10 20h4',book:'M5 3h14v18H5zM9 3v18M12 8h4'};
+P.left=P.off;
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const amb=(l='Vodič')=>`<svg width="40" height="30" viewBox="0 0 40 30" role="img" aria-label="${l}"><path fill="currentColor" fill-rule="evenodd" d="M12 1h2v4h-2zM7 3l1.500-1 2 3-1.500 1zM17.500 2l1.500 1-2 3-1.500-1zM1 8q0-2 2-2h21v3h7l6 8v7h-3a4 4 0 00-8 0H15a4 4 0 00-8 0H1zM27 11v6h7l-4-6z"/><path d="M12 9v8M8 13h8" stroke="var(--bg)" stroke-width="3"/><circle cx="11" cy="25" r="3" fill="currentColor"/><circle cx="30" cy="25" r="3" fill="currentColor"/></svg>`;
+const star=s=>`<svg width="${s}" height="${s}" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#2c35b4" stroke="#fff" stroke-width="1">${[0,60,120].map(a=>`<rect x="-3.500" y="-11" width="7" height="22" transform="rotate(${a})"/>`).join('')}</g><g fill="#2c35b4">${[0,60,120].map(a=>`<rect x="-3" y="-10.500" width="6" height="21" transform="rotate(${a})"/>`).join('')}</g><path d="M0-8V8M-2-5c5 0 5 3 2 4s-3 4 1 4" fill="none" stroke="#fff" stroke-width="1.300"/></svg>`;
+
+/* poradie: sk en cs pl hu uk */
+const LN=['Slovenčina','English','Čeština','Polski','Magyar','Українська'];
+const T={
+dash:['Prehľad','Home','Přehled','Pulpit','Áttekintés','Огляд'],
+runs:['Výjazdy','Call-outs','Výjezdy','Wyjazdy','Riasztások','Виїзди'],
+run:['Výjazd','Call-out','Výjezd','Wyjazd','Riasztás','Виїзд'],
+crew:['Posádka','Crew','Posádka','Załoga','Személyzet','Екіпаж'],
+set:['Nastavenia','Settings','Nastavení','Ustawienia','Beállítások','Налаштування'],
+ems:['Záchranná služba','Ambulance service','Záchranná služba','Pogotowie ratunkowe','Mentőszolgálat','Швидка допомога'],
+on:['V službe','On duty','Ve službě','Na służbie','Szolgálatban','На службі'],
+off:['Mimo služby','Off duty','Mimo službu','Po służbie','Szolgálaton kívül','Поза службою'],
+onT:['Výzvy vám chodia hovorom, SMS aj v aplikácii.','You get call-outs by phone, SMS and in the app.','Výzvy dostáváte hovorem, SMS i v aplikaci.','Wezwania przychodzą telefonicznie, SMS-em i w aplikacji.','A riasztást hívásban, SMS-ben és az alkalmazásban kapja.','Виклики надходять дзвінком, SMS і в застосунку.'],
+offT:['Dostanete len kritickú výzvu.','You only get critical call-outs.','Dostanete jen kritickou výzvu.','Otrzymasz tylko wezwania krytyczne.','Csak kritikus riasztást kap.','Ви отримаєте лише критичні виклики.'],
+calm:['Žiadna aktívna udalosť','No active incident','Žádná aktivní událost','Brak aktywnego zdarzenia','Nincs aktív esemény','Немає активних подій'],
+act:['Aktívna udalosť','Active incident','Aktivní událost','Aktywne zdarzenie','Aktív esemény','Активна подія'],
+hist:['Predchádzajúce','Previous','Předchozí','Poprzednie','Korábbiak','Попередні'],
+ppl:['ľudí v službe','people on duty','lidí ve službě','osób na służbie','fő szolgálatban','людей на службі'],
+drv:['vodičov','drivers','řidičů','kierowców','sofőr','водіїв'],
+drv1:['Vodič','Driver','Řidič','Kierowca','Sofőr','Водій'],
+med:['Záchranár','Paramedic','Záchranář','Ratownik','Mentőápoló','Рятувальник'],
+veh:['sanitky pripravené','ambulances ready','sanitky připravené','karetki gotowe','mentőautó kész','швидкі готові'],
+vehO:['Pripravené na výjazd','Ready to go','Připraveno k výjezdu','Gotowa do wyjazdu','Bevetésre kész','Готова до виїзду'],
+vehN:['Neschopné výjazdu','Out of service','Mimo provoz','Niesprawna','Nem bevethető','Несправна'],
+key:['Kľúče sú pripravené na vrátnici','Keys ready at the gatehouse','Klíče jsou připravené na vrátnici','Klucze gotowe na portierni','A kulcs a portán átvehető','Ключі готові на прохідній'],
+gen:['Všeobecné','General','Obecné','Ogólne','Általános','Загальне'],
+map:['Mapa','Map','Mapa','Mapa','Térkép','Карта'],
+mem:['Zoznam členov','Members','Seznam členů','Członkowie','Résztvevők','Учасники'],
+sms:['Text SMS','SMS text','Text SMS','Treść SMS','SMS szövege','Текст SMS'],
+from:['Vyhlásené z čísla','Sent from','Vyhlášeno z čísla','Wysłano z numeru','Küldő száma','Надіслано з номера'],
+acc:['Prijať','Accept','Přijmout','Przyjmij','Elfogadom','Прийняти'],
+dec:['Odmietnuť','Decline','Odmítnout','Odrzuć','Elutasítom','Відхилити'],
+accd:['Výzva je prijatá','Call-out accepted','Výzva je přijata','Wezwanie przyjęte','Riasztás elfogadva','Виклик прийнято'],
+decd:['Výzva je odmietnutá','Call-out declined','Výzva je odmítnuta','Wezwanie odrzucone','Riasztás elutasítva','Виклик відхилено'],
+leftd:['Z výjazdu ste odhlásení','You have withdrawn','Z výjezdu jste odhlášeni','Wypisano z wyjazdu','Lejelentkezett','Вас знято з виїзду'],
+noned:['Na výzvu ste neodpovedali','You did not respond','Na výzvu jste neodpověděli','Brak odpowiedzi','Nem válaszolt','Ви не відповіли'],
+leave:['Odhlásiť sa z výjazdu','Withdraw','Odhlásit se z výjezdu','Wypisz się z wyjazdu','Lejelentkezem','Відмовитися від виїзду'],
+nav:['Spustiť navigáciu','Start navigation','Spustit navigaci','Uruchom nawigację','Navigáció indítása','Почати навігацію'],
+navT:['Schéma trasy, nie skutočná mapa.','Route diagram, not a real map.','Schéma trasy, ne skutečná mapa.','Schemat trasy, nie prawdziwa mapa.','Útvonalvázlat, nem valódi térkép.','Схема маршруту, не справжня карта.'],
+call:['Výzva na zásah','Emergency call-out','Výzva k zásahu','Wezwanie do akcji','Riasztás','Екстрений виклик'],
+call2:['Opakovaná výzva','Second call','Opakovaná výzva','Ponowne wezwanie','Ismételt riasztás','Повторний виклик'],
+nset:['Nastavenia notifikácií','Notification settings','Nastavení notifikací','Ustawienia powiadomień','Értesítések','Налаштування сповіщень'],
+nsetT:['Nastavte si notifikácie, hlasitosť a zvuky','Set notifications, volume and sounds','Nastavte si notifikace, hlasitost a zvuky','Ustaw powiadomienia, głośność i dźwięki','Értesítés, hangerő és hangok','Сповіщення, гучність і звуки'],
+tone:['Tón upozornenia','Alert tone','Tón upozornění','Dźwięk alertu','Riasztási hang','Звук сповіщення'],
+vol:['Hlasitosť','Volume','Hlasitost','Głośność','Hangerő','Гучність'],
+emg:['Núdzové notifikácie sú zapnuté. Zaznejú aj v tichom režime, ak to Apple a Google aplikácii povolia.','Emergency notifications are on. They sound in silent mode too, if Apple and Google grant permission.','Nouzové notifikace jsou zapnuté. Zazní i v tichém režimu, pokud to Apple a Google povolí.','Powiadomienia alarmowe są włączone. Zabrzmią też w trybie cichym, jeśli Apple i Google na to pozwolą.','A vészértesítés be van kapcsolva. Néma módban is megszólal, ha az Apple és a Google engedélyezi.','Екстрені сповіщення ввімкнено. Вони лунатимуть і в тихому режимі, якщо Apple і Google дозволять.'],
+lang:['Vybrať jazyk','Language','Vybrat jazyk','Wybierz język','Nyelv','Мова'],
+napp:['Navigačná aplikácia','Navigation app','Navigační aplikace','Aplikacja nawigacyjna','Navigációs alkalmazás','Навігаційний застосунок'],
+thm:['Farebná schéma','Colour theme','Barevné schéma','Motyw kolorów','Színséma','Колірна схема'],
+dark:['Tmavá téma','Dark','Tmavé téma','Ciemny','Sötét','Темна'],
+light:['Svetlá téma','Light','Světlé téma','Jasny','Világos','Світла'],
+con:['Vysoký kontrast','High contrast','Vysoký kontrast','Wysoki kontrast','Nagy kontraszt','Високий контраст'],
+upd:['Požiadať o zmenu údajov','Request a data change','Požádat o změnu údajů','Poproś o zmianę danych','Adatmódosítás kérése','Запит на зміну даних'],
+updT:['Zmenu schvaľuje nadriadený.','Your supervisor approves the change.','Změnu schvaluje nadřízený.','Zmianę zatwierdza przełożony.','A módosítást a felettes hagyja jóvá.','Зміну затверджує керівник.'],
+pend:['Žiadosť čaká na schválenie','Request awaiting approval','Žádost čeká na schválení','Prośba czeka na zatwierdzenie','A kérés jóváhagyásra vár','Запит очікує на затвердження'],
+tel:['Telefón','Phone','Telefon','Telefon','Telefon','Телефон'],
+town:['Oblasť služby','Service area','Oblast služby','Obszar służby','Szolgálati terület','Район служби'],
+send:['Odoslať žiadosť','Send request','Odeslat žádost','Wyślij prośbę','Kérés küldése','Надіслати запит'],
+out:['Odhlásiť sa','Sign out','Odhlásit se','Wyloguj się','Kijelentkezés','Вийти'],
+back:['Späť','Back','Zpět','Wstecz','Vissza','Назад'],
+ans:{yes:['Prijaté','Accepted','Přijato','Przyjęte','Elfogadta','Прийнято'],no:['Odmietnuté','Declined','Odmítnuto','Odrzucone','Elutasította','Відхилено'],wait:['Zvoní','Ringing','Zvoní','Dzwoni','Cseng','Дзвонить'],retry:['Volá sa znova','Calling again','Volá se znovu','Ponowne połączenie','Újrahívás','Повторний дзвінок'],none:['Nereaguje','No response','Nereaguje','Brak reakcji','Nem válaszol','Не відповідає'],off:['Mimo služby','Off duty','Mimo službu','Po służbie','Szolgálaton kívül','Поза службою'],left:['Odhlásenie z výjazdu','Withdrew','Odhlášení z výjezdu','Wypisano','Lejelentkezett','Знято з виїзду']},
+dial:['Zavolať','Call','Zavolat','Zadzwoń','Hívás','Зателефонувати'],
+can:['Zrušiť','Cancel','Zrušit','Anuluj','Mégse','Скасувати']};
+const t=k=>T[k][S.lang], A_=(k,l=S.lang)=>T.ans[k][l];
+const NA=['Google Maps','Waze','Apple Maps'],TH=['dark','light','contrast'];
+
+/* ľudia podľa návrhov v práci: meno, vodič, odpoveď, sekunda odpovede, mimo služby */
+const PPL=[['Miroslav K.',0,'me',0],['Ján E.',0,'yes',3],['Pavol K.',0,'yes',5],['Edita P.',0,'yes',6],['Peter M.',1,'yes',8],['Anna T.',1,'yes',9],['Milan B.',1,'yes',11],['Viktória W.',1,'yes',13],['Ivan C.',1,'yes',14],['Marek K.',0,'yes',16],['František D.',0,'yes',18],['Jana M.',0,'yes',21],['Maroš V.',1,'yes',22],['Martin K.',0,'yes',26],['Lukáš P.',0,'no',7],['Peter D.',1,'no',10],['Dominik M.',0,'no',15],['Norbert K.',1,'no',23],['Andrej P.',0,'none',0],['Marek L.',0,'none',0],['Petra N.',1,'none',0],['Kristína C.',0,'none',0],['Leopold X.',0,'none',0],['Maroš A.',1,'none',0,1],['Nora M.',0,'yes',12,1]].map((p,i)=>({n:p[0],d:p[1],r:p[2],s:p[3],off:p[4],tel:'+421 900 000 1'+String(i).padStart(2,0)}));
+const CON=[['Veliteľ zdravotníckeho zásahu','Velenie','yes',3],['Veliteľ HaZZ','Velenie','yes',4],['Náčelník polície','Velenie','yes',7],['Krízový manažér kraja','Velenie','yes',9],['Hlavný lekár UNLP','Zdravotníctvo','yes',6],['Ukrajinský tlmočník 2','Tlmočníci','yes',10],['Tlmočník, ruský jazyk 1','Tlmočníci','no',12],['Tlmočník posunkovej reči 1','Tlmočníci','no',16],['Tlmočník, nemecký jazyk','Tlmočníci','',0,1],['Tlmočník, francúzsky jazyk','Tlmočníci','',0,1],['Psychológ IPčko 1','Podpora','no',8],['Náboženská podpora','Podpora','yes',14],['UNHCR Slovensko','Podpora','yes',17],['Zabezpečenie stravy','Podpora','none',0],['Škola, náhradné ubytovanie','Podpora','yes',20],['MHD Košice','Doprava','no',13],['SAD Slovensko','Doprava','no',19],['Evakuačný autobus HaZZ','Doprava','',0,1],['Okresný náčelník PZ SR','Velenie','',0,1]].map((p,i)=>({n:p[0],g:p[1],r:p[2],s:p[3],off:p[4],tel:'+421 900 000 2'+String(i).padStart(2,0)}));
+const LV=[['Upozornenie','Len správa v aplikácii, ľudia v službe'],['UHPO','Hovor, SMS a aplikácia, ľudia v službe'],['Kritická','Hovor, SMS a aplikácia, aj ľudia mimo služby']];
+
+let S;
+const fresh=()=>({lang:0,th:'dark',napp:0,tone:0,vol:80,duty:true,town:'Zemplínska Teplica',tel:'+421 900 000 100',req:null,
+ ev:null,mu:null,done:[],play:null,
+ veh:[['KEZZS789',1],['AAXXX155',1],['KEXXX123',0,'Porucha, v servise'],['AAZZS456',0,'Chýba vybavenie']].map(v=>({id:v[0],ok:!!v[1],why:v[2]||'',key:false})),
+ f:{what:'Dopravná nehoda dvoch autobusov',where:'Košice, Prešovská cesta smer centrum',n:'70',lv:1},
+ m:{what:'Evakuácia nemocnice',where:'UNLP, Rastislavova 43, Košice',n:'70',x:'Osoby aj iných národností, nutné zabezpečiť potrebné náležitosti.'},
+ L:{scr:'login',how:0,sub:'gen',seg:0,page:'',sheet:null,toast:''},R:{role:0,scr:'over',seg:0,sheet:null,q:'',toast:''}});
+const ON={snd:false,step:0,auto:false};
+
+/* stav člena vyplýva z času od odoslania, preto sa dá skočiť na ktorýkoľvek krok */
+const stat=(e,p)=>{
+  if(p.r==='me'){if(e.off)return'off';if(e.me)return e.me;const x=e.el;return x<15?'wait':x<34?'retry':'none'}
+  if(p.off&&e.lv!==2)return'off';
+  if(p.r==='none')return e.el<12?'wait':e.el<(e.again||0)+24?'retry':'none';
+  return e.el<p.s?'wait':p.r};
+const ringing=()=>{const e=S.ev;return S.L.scr!=='login'&&e&&!e.off&&!e.me&&e.lv>0&&(e.el<15||(e.el>=19&&e.el<34))};
+const cnt=(e,L)=>{const c={yes:0,no:0,wait:0,retry:0,none:0,off:0,left:0};L.forEach(p=>c[stat(e,p)]++);return c};
+const now=()=>{const d=new Date,z=n=>String(n).padStart(2,0);return`${z(d.getDate())}.${z(d.getMonth()+1)}. ${d.getFullYear()}  ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
+const sendZ=()=>{const f=S.f;S.ev={...f,at:now(),el:0,me:null,off:!S.duty&&f.lv<2,sms:`${f.what}, ${f.where}. Predpokladaný počet ranených ${f.n}. Svoju účasť bezodkladne nahláste cez aplikáciu UHPO.`};S.R.scr='over';S.L.toast=''};
+const sendM=()=>{const f=S.m;S.mu={...f,lv:1,at:now(),el:0,sms:`Mimoriadna udalosť! ${f.what}. ${f.n} evakuovaných osôb. Poloha: ${f.where}. ${f.x}`};S.R.scr='over'};
+
+/* spoločné časti */
+const top=(title,role,extra='')=>`<div class="top"><div class="sb"><span>${now().slice(-8,-3)}</span><span>5G</span></div><div class="hd"><span class="logo">${star(28)}UHPO</span><b>${title}</b><span>${role}</span></div>${extra}</div>`;
+const nav=(L,cur,a)=>`<nav class="nav">${L.map(([k,i,n,b])=>`<button data-a="${a}" data-v="${k}" aria-pressed="${k===cur}">${ic(i,24)}${n}${b?`<i>${b}</i>`:''}</button>`).join('')}</nav>`;
+const btns=(a,L,cur,c)=>`<div class="${c}">${L.map((n,i)=>`<button data-a="${a}" data-v="${i}" aria-pressed="${i===cur}">${n}</button>`).join('')}</div>`;
+const person=(p,st,txt,side)=>`<button class="row" data-a="sheet" data-v="${side}|${esc(p.n)}|${esc(p.r==='me'?S.tel:p.tel)}"><span class="st ${st}">${ic(st,18)}</span><span>${esc(p.n)}<small>${txt}</small></span>${p.d?amb():''}</button>`;
+const wave=()=>{const pl=S.play;return`<div class="wave"><button data-a="play" aria-label="${pl?'Zastaviť':'Prehrať'} hlasovú správu">${pl?'<svg width="24" height="24"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="currentColor"/></svg>':'<svg width="24" height="24"><path d="M5 3l16 9-16 9z" fill="currentColor"/></svg>'}</button><div>${Array.from({length:36},(_,i)=>`<i class="${pl&&i/36<pl.t/10?'p':''}" style="height:${Math.round(25+Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))*75)}%"></i>`).join('')}</div><b>0:${String(pl?Math.max(0,Math.ceil(10-pl.t)):10).padStart(2,0)}</b></div>`};
+const sheet=(s,side)=>!s?'':`<div class="shade"><div class="i">${s.go?`Volám: ${esc(s.n)}. V ukážke sa hovor nespojí.`:esc(s.n)}</div>${s.go?'':`<button data-a="dial" data-v="${side}">${ic('phone')}${side==='L'?t('dial'):'Zavolať'} ${esc(s.tel)}</button>`}<button data-a="close" data-v="${side}">${side==='L'?t('can'):'Zrušiť'}</button></div>`;
+const toast=x=>x?`<div class="toast" role="status">${esc(x)}</div>`:'';
+const vrow=(v,o,n,k)=>`<div class="row"><span class="st ${v.ok?'on':'off'}">${ic(v.ok?'on':'off',18)}</span><span>${v.id}<small>${v.ok?(v.key?k:o):n}</small></span>${amb('Sanitka')}</div>`;
+
+/* telefón záchranára */
+const left=()=>{
+ const l=S.L,e=S.ev,ems=t('ems'),my=e&&stat(e,PPL[0]);
+ if(l.scr==='login'){
+  const H=['Heslo','SMS kód','Authenticator'];
+  return{h:top('Prihlásenie','Záchranná služba'),k:'login'+l.how,b:`<div style="display:grid;place-items:center;padding:14px 0 18px">${star(92)}</div>${btns('how',H,l.how,'seg')}
+  ${l.how<2?`<label>${l.how?'Telefónne číslo':'Číslo zamestnanca'}<input class="f" id="lg" readonly value="${l.how?S.tel:'ZS-1042'}"></label>`:''}
+  <label>${['Heslo','Kód zo správy','Kód z Microsoft alebo Google Authenticator'][l.how]}<input class="f" id="pw" readonly ${l.how?'value="482 913"':'type="password" value="ukazka-demo"'}></label>
+  <button class="btn r" data-a="login" style="margin-top:18px">Prihlásiť sa</button>
+  <p class="mu" style="margin-top:16px">Účet zakladá iba správca aplikácie. Registrácia tu preto nie je.</p>`,n:'',o:''}}
+ if(l.scr==='event'&&!e)l.scr='runs';
+ let title,b,x='',k=l.scr;
+ const duty=`<button class="duty" role="switch" aria-checked="${S.duty}" data-a="duty">${t(S.duty?'on':'off')}: ${S.duty?'ONLINE':'OFFLINE'}</button>`;
+ const inS=PPL.filter(p=>!(p.r==='me'?!S.duty:p.off));
+ const evc=e&&!e.off?`<button class="card alert" data-a="open"><small>${t('act')}, ${A_(my)}</small><h2 style="margin:2px 0 4px">${esc(e.what)}</h2>${esc(e.where)}</button>`:'';
+ if(l.scr==='dash'){title=t('dash');
+  b=`${duty}<p class="mu" style="margin:-4px 0 16px;text-align:center">${t(S.duty?'onT':'offT')}</p>${evc||`<div class="card"><h2>${t('calm')}</h2></div>`}
+  <div class="nums"><div><b>${inS.length}</b>${t('ppl')}</div><div><b>${inS.filter(p=>p.d).length}</b>${t('drv')}</div><div><b>${S.veh.filter(v=>v.ok).length}</b>${t('veh')}</div></div>
+  ${S.veh.map(v=>vrow(v,t('vehO'),t('vehN'),t('key'))).join('')}`}
+ if(l.scr==='runs'){title=t('runs');
+  b=`${evc||`<div class="card"><h2>${t('calm')}</h2></div>`}<h3>${t('hist')}</h3>${[...S.done.filter(d=>!d.off).map(d=>[d.what,d.at,stat(d,PPL[0])]),['Požiar bytového domu','12.11. 2026  19:41','yes'],['Cvičenie: nehoda vlaku','03.10. 2026  10:05','no']].map(r=>`<div class="row"><span class="st ${r[2]}">${ic(r[2],18)}</span><span>${esc(r[0])}<small>${r[1]}, ${A_(r[2])}</small></span></div>`).join('')}`}
+ if(l.scr==='event'){title=t('run');k+=l.sub;
+  x=`<div class="tabs">${['gen','map','mem'].map(s=>`<button data-a="sub" data-v="${s}" aria-pressed="${s===l.sub}">${t(s)}</button>`).join('')}</div>`;
+  const busy=my==='wait'||my==='retry';
+  const me=`<div class="card">${busy?'':`<b>${t({yes:'accd',no:'decd',left:'leftd',none:'noned'}[my])}</b>`}${my!=='yes'?`<div class="two"><button class="btn g" data-a="ans" data-v="yes">${t('acc')}</button>${my==='no'||my==='left'?'':`<button class="btn r" data-a="ans" data-v="no">${t('dec')}</button>`}</div>`:`<button class="btn g" data-a="sub" data-v="map">${ic('nav')}${t('nav')}</button><button class="btn" data-a="ans" data-v="left">${t('leave')}</button>`}</div>`;
+  const mem=PPL.map(p=>[p,stat(e,p)]);
+  if(l.sub==='gen')b=`<h2>${t('run')}</h2><p>${e.at}</p>${wave()}<p class="mu">${t('sms')}</p><p style="margin-bottom:10px">${esc(e.sms)}</p><p style="margin-bottom:14px"><span class="mu">${t('from')}</span> <b>+421 155</b></p>${me}`;
+  if(l.sub==='mem')b=['yes','wait','retry','no','none','left','off'].map(s=>mem.filter(m=>m[1]===s)).flat().map(([p,s])=>person(p,s,A_(s)+(p.d?', '+t('drv1').toLowerCase():''),'L')).join('');
+  if(l.sub==='map'){const q=encodeURIComponent(e.where);
+   b=`<svg class="route" viewBox="0 0 320 300" role="img" aria-label="${t('navT')}"><path d="M60 250C60 170 130 200 150 140S200 60 255 60" fill="none" stroke="var(--ln)" stroke-width="16" stroke-linecap="round"/><path d="M60 250C60 170 130 200 150 140S200 60 255 60" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="60" cy="250" r="13" fill="#30d158"/><circle cx="255" cy="60" r="24" fill="#d9291f"/><path d="M255 48v14M255 69v1" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="currentColor" font-size="15" font-weight="600"><text x="82" y="256">Rastislavova 43</text></g></svg><p class="mu" style="margin:8px 0 4px">${t('navT')}</p><p><b>${esc(e.where)}</b></p><a class="btn g" target="_blank" rel="noopener" href="${[`https://www.google.com/maps/dir/?api=1&destination=${q}`,`https://waze.com/ul?q=${q}&navigate=yes`,`https://maps.apple.com/?daddr=${q}`][S.napp]}">${ic('nav')}${t('nav')} (${NA[S.napp]})</a>`}}
+ if(l.scr==='crew'){title=t('crew');k+=l.seg;x=btns('seg',[t('on'),t('off')],l.seg,'seg');
+  b=S.veh.filter(v=>v.ok===!l.seg).map(v=>vrow(v,t('vehO'),t('vehN'),t('key'))).join('')+PPL.filter(p=>inS.includes(p)===!l.seg).map(p=>person(p,l.seg?'off':'on',t(p.d?'drv1':'med'),'L')).join('')}
+ if(l.scr==='set'){title=t('set');k+=l.page;
+  const sel=(id,L,c)=>`<select class="f" id="${id}" data-c="${id}">${L.map((n,i)=>`<option value="${i}" ${i===c?'selected':''}>${n}</option>`).join('')}</select>`;
+  const bk=`<button class="btn" data-a="page" data-v="" style="width:auto;justify-content:start;margin:0 0 14px">${ic('back')}${t('back')}</button>`;
+  if(l.page==='n')b=`${bk}<h2>${t('nset')}</h2><label>${t('tone')}${sel('tone',['Siréna','Pager','Zvonenie'],S.tone)}</label><label>${t('vol')}<input type="range" id="vol" data-c="vol" min="20" max="100" value="${S.vol}"></label><p class="card" style="margin-top:12px">${t('emg')}</p>`;
+  else if(l.page==='u')b=`${bk}<h2>${t('upd')}</h2><p class="mu">${t('updT')}</p><label>${t('tel')}<input class="f" id="utel" value="${esc(S.tel)}"></label><label>${t('town')}<input class="f" id="utown" value="${esc(S.town)}"></label><button class="btn r" data-a="req" style="margin-top:16px">${t('send')}</button>`;
+  else b=`<h2>Kunc Miro</h2><p>${t('med')}, ${esc(S.town)}</p><p class="mu" style="margin-bottom:12px">${esc(S.tel)}</p>${duty}${S.req?`<p class="card warn">${t('pend')}</p>`:`<button class="btn" data-a="page" data-v="u">${t('upd')}</button>`}
+   <button class="row" data-a="page" data-v="n" style="margin-top:12px"><span>${ic('bell')}</span><span><b>${t('nset')}</b><small>${t('nsetT')}</small></span>${ic('chev')}</button>
+   <label>${t('lang')}${sel('lang',LN,S.lang)}</label><label>${t('napp')}${sel('napp',NA,S.napp)}</label><label>${t('thm')}${sel('th',[t('dark'),t('light'),t('con')],TH.indexOf(S.th))}</label><button class="btn" data-a="logout" style="margin-top:18px">${t('out')}</button>`}
+ let o=sheet(l.sheet,'L')+toast(l.toast);
+ if(ringing())o=`<div class="over" role="alertdialog" aria-label="${t('call')}"><div class="ring">${ic('phone',40)}</div><h2>${t(e.el<15?'call':'call2')}</h2><p><b>+421 155</b></p><p>${esc(e.what)}, ${esc(e.where)}</p><div class="keys"><button class="y" data-a="ans" data-v="yes"><b>1</b>${t('acc')}</button><button data-a="ans" data-v="no"><b>3</b>${t('dec')}</button></div></div>`;
+ else if(e&&!e.off&&e.lv===0&&!e.me&&e.el<15&&l.scr!=='event')o=`<button class="ban" data-a="open"><b>UHPO: ${esc(e.what)}</b><br>${esc(e.where)}</button>`;
+ return{h:top(title,ems,x),k,b,o,n:nav([['dash','home',t('dash')],['runs','cal',t('runs'),e&&!e.off&&!e.me?1:0],['crew','users',t('crew')],['set','gear',t('set')]],l.scr==='event'?'runs':l.scr,'lnav')}};
+
+/* telefón riadenia */
+const skl=(n,a,b,c)=>`${n} ${n===1?a:n>1&&n<5?b:c}`;
+const summary=(e,L)=>{const c=cnt(e,L),w=c.wait+c.retry,al=L.length-c.off;
+ return`<div class="card"><p class="mu">${e.at}</p><h2>${esc(e.what)}</h2><p>${esc(e.where)}</p><div class="bar">${[[c.yes,'#30d158'],[c.no+c.left,'#ff453a'],[c.none,'#ff9f0a'],[w,'#0a84ff']].map(b=>`<i style="width:${b[0]/al*100}%;background:${b[1]}"></i>`).join('')}</div><p class="mu">Odpovedalo ${c.yes+c.no+c.left} z ${al} oslovených</p></div>
+ <div class="nums"><div><b>${c.yes}</b>príde</div><div><b>${c.no+c.left}</b>nepríde</div><div><b>${w+c.none}</b>${w?'bez odpovede, volá sa':'nereaguje'}</div></div>`};
+const groups=(e,L)=>[['yes','Zúčastnia sa'],['wait','Práve zvoní'],['retry','Volá sa znova'],['no','Odmietli'],['none','Nereagujú'],['left','Odhlásili sa z výjazdu'],['off','Mimo služby, výzvu nedostali']].map(([s,n])=>{const g=L.filter(p=>stat(e,p)===s);return g.length?`<h3>${n} (${g.length})</h3>${g.map(p=>person(p,s,p.g||(p.d?'Vodič':'Záchranár'),'R')).join('')}`:''}).join('');
+const right=()=>{
+ const r=S.R,e=S.ev;let title,b='',x='',n='',k=r.role+r.scr;
+ const role=['Záchranná služba','KOS a kríz. manažment','Vrátnica'][r.role];
+ if(r.role===0){
+  if(r.scr==='over'){title='Riadenie';
+   if(e){const y=PPL.filter(p=>stat(e,p)==='yes'),d=y.filter(p=>p.d).length,m=y.length-d,v=S.veh.filter(v=>v.ok).length,c=Math.min(d,m,v);
+    const why=!v?'Žiadna sanitka nie je pripravená.':c>=v?'Obsadené sú všetky pripravené sanitky.':!d?'Chýba vodič. Bez neho posádka nevyrazí.':!m?'Chýba záchranár.':d<=m?'Na ďalšiu posádku chýba vodič.':'Na ďalšiu posádku chýba záchranár.';
+    b=summary(e,PPL)+`<div class="card ${c<v||!v?'warn':''}"><h2>Kompletné posádky: ${c} z ${v}</h2><p>${why}</p><p class="mu">Prijali: ${skl(d,'vodič','vodiči','vodičov')}, ${skl(m,'záchranár','záchranári','záchranárov')}.</p></div>${cnt(e,PPL).none?`<button class="btn" data-a="again">${ic('retry')}Zavolať znova tým, čo nereagujú</button>`:''}<button class="btn" data-a="end">Ukončiť udalosť</button>${groups(e,PPL)}`}
+   else b=`<div class="card"><h2>Žiadna aktívna udalosť</h2><p class="mu">Výzvu môže vyslať iba poverená osoba.</p><button class="btn r" data-a="rnav" data-v="new">${ic('bell')}Vyhlásiť udalosť</button></div><div class="nums"><div><b>${PPL.filter(p=>!(p.r==='me'?!S.duty:p.off)).length}</b>ľudí v službe</div><div><b>${PPL.filter(p=>p.d&&!p.off).length}</b>vodičov</div><div><b>${S.veh.filter(v=>v.ok).length}</b>pripravené sanitky</div></div>${S.done.map(d=>{const c=cnt(d,PPL),al=PPL.length-c.off;return`<h3>Vyhodnotenie poslednej udalosti</h3><div class="card"><h2>${esc(d.what)}</h2><p>Výzvu prijalo ${c.yes} z ${al} oslovených (${Math.round(c.yes/al*100)} %). Odmietnutia: ${c.no+c.left}, bez odpovede: ${c.none+c.wait+c.retry}.</p></div>`}).join('')}`}
+  if(r.scr==='new'){title='Nová výzva';const f=S.f;
+   b=e?`<div class="card"><h2>Jedna udalosť už prebieha</h2><p>Ďalšiu môžete vyhlásiť po jej ukončení.</p></div>`:`<label style="margin:0">Čo sa stalo<input class="f" id="what" data-f="f" value="${esc(f.what)}"></label><label>Miesto<input class="f" id="where" data-f="f" value="${esc(f.where)}"></label><label>Predpokladaný počet ranených<input class="f" id="n" data-f="f" inputmode="numeric" value="${esc(f.n)}"></label><h3>Úroveň udalosti</h3>${LV.map((v,i)=>`<button class="lv" data-a="lv" data-v="${i}" aria-pressed="${f.lv===i}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}<button class="btn r" data-a="send" style="margin-top:16px">${ic('bell')}Odoslať výzvu (${PPL.filter(p=>f.lv===2||!(p.r==='me'?!S.duty:p.off)).length} ľudí)</button>`}
+  if(r.scr==='req'){title='Žiadosti';b=S.req?`<div class="card"><h2>Miroslav K.</h2><p class="mu">Žiada o zmenu údajov</p><p style="margin-top:8px">Telefón: <b>${esc(S.req.tel)}</b><br>Oblasť: <b>${esc(S.req.town)}</b></p><div class="two"><button class="btn g" data-a="appr" data-v="1">Schváliť</button><button class="btn r" data-a="appr" data-v="">Zamietnuť</button></div></div>`:'<div class="card"><h2>Žiadne čakajúce žiadosti</h2><p class="mu">Keď záchranár požiada o zmenu údajov v nastaveniach, schválite ju tu.</p></div>'}
+  n=nav([['over','home','Prehľad'],['new','bell','Nová výzva'],['req','users','Žiadosti',S.req?1:0]],r.scr,'rnav')}
+ if(r.role===1){const m=S.mu;
+  if(r.scr==='dir'){title='Adresár';const q=r.q.toLowerCase(),L=CON.filter(c=>(c.n+c.g).toLowerCase().includes(q));
+   x=`<input class="f" id="q" type="search" placeholder="Hľadať kontakt" aria-label="Hľadať kontakt" value="${esc(r.q)}" style="margin:0 0 12px">`;
+   b=[...new Set(L.map(c=>c.g))].map((g,i)=>`<h3 ${i?'':'style="margin-top:0"'}>${g}</h3>${L.filter(c=>c.g===g).map(c=>person(c,c.off?'off':'on',c.off?'Mimo služby':'Dostupné','R')).join('')}`).join('')||'<p>Nič sa nenašlo. Skúste iné slovo.</p>'}
+  else{title='Udalosť';
+   b=m?summary(m,CON)+wave()+`<p class="mu">Text SMS</p><p>${esc(m.sms)}</p><button class="btn" data-a="endm">Ukončiť udalosť</button>${groups(m,CON)}`
+   :`<p class="mu">Jedna výzva osloví naraz velenie, tlmočníkov, dopravu aj podporu.</p><label>Čo sa stalo<input class="f" id="what" data-f="m" value="${esc(S.m.what)}"></label><label>Miesto<input class="f" id="where" data-f="m" value="${esc(S.m.where)}"></label><label>Počet evakuovaných<input class="f" id="n" data-f="m" inputmode="numeric" value="${esc(S.m.n)}"></label><label>Čo treba zabezpečiť<textarea class="f" id="x" data-f="m" rows="3">${esc(S.m.x)}</textarea></label><button class="btn r" data-a="sendm" style="margin-top:16px">${ic('bell')}Zvolať ${CON.filter(c=>!c.off).length} kontaktov</button>`}
+  n=nav([['over','bell','Udalosť'],['dir','book','Adresár']],r.scr==='dir'?'dir':'over','rnav')}
+ if(r.role===2){title='Sanitky';
+  b=`<div class="card ${e?'alert':''}"><h2>${e?`Výzvu prijalo: ${cnt(e,PPL).yes}. Pripravte kľúče.`:'Žiadna aktívna udalosť'}</h2>${e?`<p>${esc(e.what)}</p>`:''}</div>${S.veh.map((v,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${v.id}</h2>${amb('Sanitka')}</div><p class="mu">${v.ok?'Pripravená na výjazd':'Neschopná výjazdu'+(v.why?': '+v.why.toLowerCase():'')}</p>${v.ok?`<button class="btn ${v.key?'g':''}" data-a="key" data-v="${i}" aria-pressed="${v.key}">${ic(v.key?'yes':'key')}${v.key?'Kľúče sú pripravené':'Označiť kľúče ako pripravené'}</button>`:''}<button class="btn" data-a="veh" data-v="${i}">${v.ok?'Vyradiť z výjazdu':'Zaradiť do výjazdu'}</button></div>`).join('')}`}
+ return{h:top(title,role,x),k,b,n,o:sheet(r.sheet,'R')+toast(r.toast)}};
+
+/* sprievodca */
+const logged=()=>{S.L.scr='dash'};
+const at=(s,me)=>{logged();sendZ();S.ev.el=s;if(me){S.ev.me=me;S.L.scr='event'}};
+const ST=[
+['Prihlásenie len pre oprávnených','Registrácia neexistuje, účet zakladá správca. Prihlásiť sa dá heslom, SMS kódom alebo cez Authenticator. Ťuknite na Prihlásiť sa.','L',()=>{}],
+['Vedúci vyhlási udalosť','Vyplní, čo sa stalo a kde, a zvolí úroveň. Tá určí, či výzva prebudí aj ľudí mimo služby. Ťuknite na Odoslať výzvu a sledujte telefón záchranára.','R',()=>{logged();S.R.scr='new'}],
+['Telefón zvoní, stačí 1 alebo 3','Výzva príde ako hovor, SMS aj v aplikácii. Jednotkou ju záchranár prijme, trojkou odmietne. Keď nezdvihne, aplikácia zavolá ešte raz.','L',()=>at(1)],
+['Všetko o udalosti na jednom mieste','Čas, hlasová správa, text SMS a číslo. Na karte Mapa sa otvorí navigácia, v zozname vidno, kto ide. Po ťuknutí na meno sa dá hneď zavolať.','L',()=>at(6,'yes')],
+['Vedúci vidí, s kým môže počítať','Odpovede pribúdajú naživo. Aplikácia stráži, či má každá sanitka vodiča, a sama zavolá znova tým, čo neodpovedali.','R',()=>at(6,'yes')],
+['Vrátnica chystá kľúče','Vrátnik vidí, ktoré sanitky sú schopné výjazdu a koľko ľudí výzvu prijalo. Označte kľúče ako pripravené, záchranár to uvidí v Prehľade.','R',()=>{at(27,'yes');S.L.scr='dash';S.R.role=2}],
+['Krízový manažér zvolá všetkých naraz','Namiesto obvolávania po jednom pošle jednu výzvu veleniu, tlmočníkom, doprave aj psychológom.','R',()=>{at(40,'yes');S.R.role=1;sendM();S.mu.el=2}],
+['Nastavenia podľa záchranára','Služba, tón, šesť jazykov, navigácia a farby. Osobné údaje sa zmenia až po schválení nadriadeným, na jeho telefóne práve jedna žiadosť čaká.','L',()=>{logged();S.L.scr='set';S.req={tel:'+421 900 000 155',town:'Košice'};S.R.scr='req'}]];
+const hush=()=>{try{speechSynthesis.cancel()}catch{}};
+const go=n=>{hush();S=fresh();ON.step=n;ON.t=0;const s=ST[n];s[3]();$('phones').dataset.v=s[2];render()};
+
+/* zvuk */
+let ac;
+const beep=()=>{if(!ON.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[880,1400,600][S.tone];o.frequency.linearRampToValueAtTime([1250,1400,760][S.tone],ac.currentTime+.35);g.gain.value=S.vol/900;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch{}};
+
+const say=(side,x)=>{S[side].toast=x;const me=S;setTimeout(()=>{if(S===me&&S[side].toast===x){S[side].toast='';render()}},3500)};
+const A={
+ how:v=>S.L.how=+v,login:()=>{S.L.scr='dash'},logout:()=>{S.L={...fresh().L}},
+ lnav:v=>{S.L.scr=v;S.L.page=''},sub:v=>S.L.sub=v,seg:v=>S.L.seg=+v,page:v=>S.L.page=v,
+ open:()=>{S.L.scr='event';S.L.sub='gen'},duty:()=>{S.duty=!S.duty},
+ ans:v=>{S.ev.me=v;S.L.scr='event';S.L.sub='gen'},
+ req:()=>{S.req={tel:$('utel').value.trim()||S.tel,town:$('utown').value.trim()||S.town};S.L.page='';if(S.R.role===0&&!S.ev)S.R.scr='req'},
+ appr:v=>{if(v)Object.assign(S,{tel:S.req.tel,town:S.req.town});S.req=null;say('L',v?'Zmena údajov je schválená.':'Žiadosť o zmenu bola zamietnutá.')},
+ rnav:v=>S.R.scr=v,role:v=>{S.R={...fresh().R,role:+v}},lv:v=>S.f.lv=+v,
+ send:()=>{if(!S.f.what.trim()||!S.f.where.trim())return say('R','Doplňte, čo sa stalo a kde.');sendZ()},sendm:()=>{if(!S.m.what.trim()||!S.m.where.trim())return say('R','Doplňte, čo sa stalo a kde.');sendM()},
+ again:()=>{S.ev.again=S.ev.el-14;say('R','Volá sa znova všetkým, čo nereagujú.')},
+ end:()=>{S.done=[S.ev];S.ev=null;S.play=null;hush();S.veh.forEach(v=>v.key=false)},endm:()=>{S.mu=null;S.play=null;hush()},
+ key:v=>S.veh[v].key=!S.veh[v].key,veh:v=>{const x=S.veh[v];x.ok=!x.ok;x.key=false;x.why=x.ok?'':'Vyradená vrátnicou'},
+ sheet:v=>{const[s,n,tel]=v.split('|');S[s].sheet={n,tel}},dial:v=>S[v].sheet.go=true,close:v=>S[v].sheet=null,
+ play:(v,b)=>{hush();if(S.play){S.play=null;return}S.play={t:0};const e=b.closest('#R')?S.mu:S.ev;try{const u=new SpeechSynthesisUtterance(e.sms);u.lang='sk-SK';const vo=speechSynthesis.getVoices().find(v=>/^(sk|cs)/.test(v.lang));if(vo){u.voice=vo;speechSynthesis.speak(u)}}catch{}},
+ reset:()=>{ON.auto=false;go(0)},snd:()=>{ON.snd=!ON.snd;$('snd').textContent=ON.snd?'Vypnúť zvuk':'Zapnúť zvuk';$('snd').setAttribute('aria-pressed',ON.snd);beep()},
+ step:v=>{ON.auto=false;go(+v)},auto:()=>{ON.auto=!ON.auto;ON.t=0;if(ON.auto&&ON.step===ST.length-1)go(0)},view:v=>$('phones').dataset.v=v};
+
+const last={};
+const put=(el,key,html)=>{if(last[key]===html)return;last[key]=html;
+ const f=el.contains(document.activeElement)?document.activeElement:null,s=f&&(f.id?'#'+f.id:f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:''),c=f&&f.selectionStart;
+ el.innerHTML=html;if(s)try{const n=el.querySelector(s)||(f.dataset.a&&el.querySelector(`[data-a="${f.dataset.a}"]`));n?.focus({preventScroll:true});if(c!=null)n.setSelectionRange(c,c)}catch{}};
+const draw=(id,v)=>{const r=$(id);if(!r.children.length)r.innerHTML='<div></div><div class="body"></div><div></div><div></div>';
+ const[h,b,n,o]=r.children;put(h,id+'h',v.h);put(b,id+'b',v.b);put(n,id+'n',v.n||'');put(o,id+'o',v.o||'');h.inert=b.inert=n.inert=/class="(over|shade)/.test(v.o);
+ if(last[id+'k']!==v.k){last[id+'k']=v.k;b.scrollTop=0}};
+const render=()=>{
+ draw('L',left());draw('R',right());$('L').className='scr '+S.th;$('L').lang=['sk','en','cs','pl','hu','uk'][S.lang];
+ put($('roles'),'roles',['Hlavný záchranár','Krízový manažér','Vrátnica'].map((n,i)=>`<button data-a="role" data-v="${i}" aria-pressed="${S.R.role===i}">${n}</button>`).join(''));
+ const v=$('phones').dataset.v;put($('sw'),'sw',[['L','Záchranár'],['R','Riadenie']].map(([k,n])=>`<button data-a="view" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join(''));
+ const i=ON.step,s=ST[i];put($('step'),'step',`<small>Krok ${i+1} z ${ST.length}</small><h2>${s[0]}</h2><p>${s[1]}</p><div class="dots">${ST.map((x,j)=>`<button data-a="step" data-v="${j}" class="${j<=i?'on':''}" aria-label="Krok ${j+1}: ${x[0]}"></button>`).join('')}</div><div class="ctl"><button data-a="step" data-v="${i-1}" ${i?'':'disabled'}>Späť</button><button data-a="auto" aria-pressed="${ON.auto}">${ON.auto?'Pozastaviť':'Prehrať'}</button><button class="go" data-a="step" data-v="${(i+1)%ST.length}">${i<ST.length-1?'Ďalší krok':'Od začiatku'}</button></div>`)};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){A[b.dataset.a](b.dataset.v,b);render()}});
+let sx=null;
+document.addEventListener('pointerdown',e=>{sx=e.pointerType!=='mouse'&&e.target.closest('.duty')?e.clientX:null});
+document.addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>30){A.duty();render()}sx=null});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset.f)S[x.dataset.f][x.id]=x.value;if(x.id==='q'){S.R.q=x.value;render()}if(x.id==='vol')S.vol=+x.value});
+document.addEventListener('change',e=>{const c=e.target.dataset.c,v=+e.target.value;if(!c||c==='vol')return;if(c==='th')S.th=TH[v];else S[c]=v;if(c==='tone')beep();render()});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(ringing()&&(e.key==='1'||e.key==='3')){A.ans(e.key==='1'?'yes':'no');render()}});
+setInterval(()=>{
+ if(S.ev)S.ev.el+=.5;if(S.mu)S.mu.el+=.5;if(S.play&&(S.play.t+=.5)>=10)S.play=null;
+ if(ringing())beep();
+ if(ON.auto&&(ON.t=(ON.t||0)+.5)>=12){if(ON.step<ST.length-1)go(ON.step+1);else ON.auto=false}
+ render()},500);
+go(0);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 960" font-family="Segoe UI, Arial, sans-serif" fill="#171b1c">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#435053"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#177a34"/></marker></defs>
+<rect width="1560" height="960" fill="#fff"/>
+<text x="40" y="62" font-size="36" font-weight="700">Ako bude fungovať UHPO</text>
+<text x="40" y="98" font-size="20" fill="#505a5d">Telefóny sa nespájajú priamo medzi sebou. Všetko ide cez server.</text>
+
+<g stroke="#435053" stroke-width="4" fill="none" marker-end="url(#a)">
+<path d="M300 300H476"/><path d="M820 250H936"/><path d="M820 350H936"/><path d="M820 450H936"/>
+<path d="M1170 250H1256"/><path d="M1170 350H1256"/><path d="M1170 450H1256"/></g>
+<g stroke="#177a34" stroke-width="4" fill="none" marker-end="url(#g)"><path d="M1390 520V630H650V564"/><path d="M480 440H304"/></g>
+
+<rect x="40" y="190" width="260" height="330" rx="28" fill="#343c3f"/>
+<g fill="#fff" text-anchor="middle"><text x="170" y="240" font-size="24" font-weight="700">Telefón vedúceho</text>
+<text x="170" y="295" font-size="19">vyhlási udalosť</text><text x="170" y="325" font-size="19">a zvolí úroveň</text>
+<text x="170" y="420" font-size="19">naživo vidí, kto príde,</text><text x="170" y="450" font-size="19">koľko je posádok</text><text x="170" y="480" font-size="19">a kto nereaguje</text></g>
+
+<rect x="480" y="170" width="340" height="390" rx="20" fill="#f1dd38"/>
+<g text-anchor="middle"><text x="650" y="214" font-size="26" font-weight="700">Server (Supabase)</text></g>
+<g font-size="19"><text x="508" y="262">• prihlásenie a roly</text><text x="508" y="300">• kontrola, kto smie čo</text><text x="508" y="338">• ľudia, vozidlá, udalosti</text><text x="508" y="376">• rozosiela výzvu</text><text x="508" y="414">• volá znova, kto neodpovedal</text><text x="508" y="452">• zapisuje každý pokus</text><text x="508" y="480">  aj neúspešné doručenie</text><text x="508" y="518">• ukladá odpovede</text></g>
+
+<g fill="#eef1f2" stroke="#8b979a" stroke-width="2"><rect x="940" y="212" width="230" height="76" rx="12"/><rect x="940" y="312" width="230" height="76" rx="12"/><rect x="940" y="412" width="230" height="76" rx="12"/></g>
+<g text-anchor="middle"><g font-size="21" font-weight="700"><text x="1055" y="244">Notifikácia</text><text x="1055" y="344">SMS</text><text x="1055" y="444">Hovor</text></g>
+<g font-size="17" fill="#505a5d"><text x="1055" y="272">cez Apple a Google</text><text x="1055" y="372">cez poskytovateľa</text><text x="1055" y="472">cez poskytovateľa</text></g></g>
+
+<rect x="1260" y="190" width="260" height="330" rx="28" fill="#343c3f"/>
+<g fill="#fff" text-anchor="middle"><text x="1390" y="240" font-size="24" font-weight="700">Telefóny</text><text x="1390" y="270" font-size="24" font-weight="700">záchranárov</text>
+<text x="1390" y="330" font-size="19">výzva zazvoní</text></g>
+<rect x="1284" y="370" width="100" height="90" rx="14" fill="#30d158"/><rect x="1396" y="370" width="100" height="90" rx="14" fill="#fff"/>
+<g text-anchor="middle"><g font-size="34" font-weight="700"><text x="1334" y="412">1</text><text x="1446" y="412">3</text></g><g font-size="17" font-weight="600"><text x="1334" y="442">prijať</text><text x="1446" y="442">odmietnuť</text></g></g>
+
+<g text-anchor="middle" font-size="20" font-weight="700" fill="#fff"><g fill="#435053"><circle cx="388" cy="262" r="19"/><circle cx="880" cy="212" r="19"/></g><g fill="#177a34"><circle cx="770" cy="664" r="19"/><circle cx="390" cy="402" r="19"/></g>
+<text x="388" y="269">1</text><text x="880" y="219">2</text><text x="770" y="671">3</text><text x="390" y="409">4</text></g>
+<g font-size="19" font-weight="600"><text x="388" y="332" text-anchor="middle">výzva</text><text x="390" y="472" text-anchor="middle" fill="#177a34">živý prehľad</text><text x="800" y="671" fill="#177a34">odpoveď sa vráti na server, z aplikácie aj z hovoru</text></g>
+
+<text x="40" y="762" font-size="24" font-weight="700">Kedy čo pribudne</text>
+<g stroke-width="2"><rect x="40" y="785" width="355" height="130" rx="14" fill="#e2f5e7" stroke="#177a34"/><g fill="#eef1f2" stroke="#8b979a"><rect x="415" y="785" width="355" height="130" rx="14"/><rect x="790" y="785" width="355" height="130" rx="14"/><rect x="1165" y="785" width="355" height="130" rx="14"/></g></g>
+<g font-size="21" font-weight="700"><text x="60" y="820">Teraz: etapa 1</text><text x="435" y="820">Etapa 2</text><text x="810" y="820">Etapa 3</text><text x="1185" y="820">Etapa 5</text></g>
+<g font-size="18"><text x="60" y="852">Ukážka v jednom telefóne,</text><text x="60" y="878">bez servera, vymyslené dáta</text><text x="435" y="852">Server, prihlásenie, roly,</text><text x="435" y="878">ľudia a vozidlá</text><text x="810" y="852">Skutočná výzva medzi telefónmi:</text><text x="810" y="878">notifikácia a živé odpovede</text><text x="1185" y="852">SMS a hovory s voľbou 1 / 3,</text><text x="1185" y="878">opakované volanie</text></g>
+</svg>
